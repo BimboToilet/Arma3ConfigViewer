@@ -29,3 +29,11 @@ class KnowledgeContainer(ABC):
     @abstractmethod
     def out_edges(self, id: str):
         pass
+
+    @abstractmethod
+    def __enter__(self):
+        pass
+
+    @abstractmethod
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        pass

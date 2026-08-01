@@ -28,3 +28,9 @@ class NetworkXContainer(KnowledgeContainer):
 
     def out_edges(self, id):
         return self.__graph.out_edges(id)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        pass
