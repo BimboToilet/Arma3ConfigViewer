@@ -17,9 +17,7 @@ class Arma3DiagConfigLarkParser:
             
         array: "{" [value ("," value)* [","]] "}"
             
-        ?value: STRING | SIGNED_NUMBER | HEX_NUMBER | CNAME | array
-        
-        HEX_NUMBER: /0x[0-9a-fA-F]+/
+        ?value: STRING | SIGNED_NUMBER | CNAME | array
             
         %import common.CNAME
         %import common.ESCAPED_STRING -> STRING
@@ -43,7 +41,7 @@ class Arma3DiagConfigLarkParser:
         if self.__AST_tree is None:
             with open(self.__config_path, "r", encoding="utf-8") as f:
                 text = f.read() 
-            tree = self.__parser.parse(text)
+            self.__AST_tree = self.__parser.parse(text)
             del text
         return self.__AST_tree
 
@@ -90,27 +88,27 @@ class Arma3DiagConfigLarkParser:
             if len(node.children) > 1 and isinstance(node.children[1], Tree) and node.children[1].data == 'array':
                 for item in node.children[1].children:
                     val = str(item).strip('"')
-                    val_id = f"Entity_{val}"
+                    val_id = f"Entity_{var_name}_{val}"
 
                     if not graph.has_node(val_id):
-                        graph.add_node(val_id, label=val, type=var_name)
+                        graph.add_node(val_id, label=f"{var_name}={val}", type="property")
                     
                     if parent_id:
-                        graph.add_edge(parent_id, val_id, relation=f"connected_{var_name}")
+                        graph.add_edge(parent_id, val_id, relation=f"contains")
             
             else:
                 val = str(node.children[1]).strip('"')
-                val_id = f"Entity_{val}"
+                val_id = f"Entity_{var_name}_{val}"
 
                 if not graph.has_node(val_id):
-                    graph.add_node(val_id, label=val, type=var_name)
+                    graph.add_node(val_id, label=f"{var_name}={val}", type="property")
                 
                 if parent_id:
-                    graph.add_edge(parent_id, val_id, relation=f"connected_{var_name}")
+                    graph.add_edge(parent_id, val_id, relation=f"contains")
 
         else:
             for child in node.children:
-                self.traverse(graph, child, parent_id)
+                self.__traverse(graph, child, parent_id)
 
 
 if __name__ == "__main__":
@@ -121,7 +119,7 @@ if __name__ == "__main__":
     graph = parser.get_KG()
     print(f"Nodes: {graph.number_of_nodes()}, Edges: {graph.number_of_edges()}")
     
-    target_mag = "Entity_45Rnd_545x39_Mag_F"
+    target_mag = "Entity_magazines_45Rnd_545x39_Mag_F"
     if graph.has_node(target_mag):
         users = [edge[0] for edge in graph.in_edges(target_mag)]
         print(f"{target_mag} used by: {users}")
