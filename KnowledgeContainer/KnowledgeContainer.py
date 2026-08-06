@@ -15,6 +15,10 @@ class KnowledgeContainer(ABC):
         pass
 
     @abstractmethod
+    def get_node_data(self, id: str):
+        pass
+
+    @abstractmethod
     def number_of_nodes(self):
         pass
 
@@ -23,11 +27,15 @@ class KnowledgeContainer(ABC):
         pass
 
     @abstractmethod
-    def in_edges(self, id: str):
+    def in_edges(self, id: str, relation: str = None):
         pass
 
     @abstractmethod
-    def out_edges(self, id: str):
+    def out_edges(self, id: str, relation: str = None):
+        pass
+
+    @abstractmethod
+    def get_class_property(self, class_id: str, property_name: str):
         pass
 
     @abstractmethod

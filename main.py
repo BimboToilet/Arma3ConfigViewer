@@ -1,23 +1,26 @@
 from ConfigParser.LarkParser import LarkParser
-from KnowledgeContainer.NetworkXContainer import NetworkXContainer
+from KnowledgeContainer.SQLiteContainer import SQLiteContainer
 
 
 class Arma3ConfigViewer:
 
-    def __init__(self, config_path: str):
+    def __init__(self, config_path: str, db_path: str):
         self.__config_path = config_path
+        self.__db_path = db_path
         self.__parser = LarkParser()
-        self.__knowledge_container = NetworkXContainer()
-        self.__parser(self.__config_path, self.__knowledge_container)
+
+        with SQLiteContainer(self.__db_path) as container:
+            self.__parser(self.__config_path, container)
 
     def get_graph(self):
-        return self.__knowledge_container
+        return SQLiteContainer(self.__db_path)
 
 
 if __name__ == "__main__":
     arma_mock_config_path = "data/test_config.cpp"
+    arma_test_db_path = "test.db"
 
-    app = Arma3ConfigViewer(arma_mock_config_path)
+    app = Arma3ConfigViewer(arma_mock_config_path, arma_test_db_path)
     
     graph = app.get_graph()
     print(f"Nodes: {graph.number_of_nodes()}, Edges: {graph.number_of_edges()}")
